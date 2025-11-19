@@ -1,8 +1,10 @@
 package Controllers;
 
-import Models.Client;
+import Models.Doctor;
+import Models.Patient;
 import Models.User;
-import Repositories.ClientRepository;
+import Repositories.DoctorRepository;
+import Repositories.PatientRepository;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -14,16 +16,16 @@ import javafx.scene.layout.AnchorPane;
 import java.io.IOException;
 import java.util.ArrayList;
 
-public class RegisterClientController {
+public class RegisterDoctorController {
 
     @FXML
     private Button cancelButton;
 
     @FXML
-    private TableView<Client> clientTable;
+    private TableView<Doctor> clientTable;
 
     @FXML
-    private TableColumn<Client, String> documentColumn;
+    private TableColumn<Doctor, String> documentColumn;
 
     @FXML
     private TextField documentField;
@@ -32,7 +34,7 @@ public class RegisterClientController {
     private Label documentLabel;
 
     @FXML
-    private TableColumn<Client, String> nameColumn;
+    private TableColumn<Doctor, String> nameColumn;
 
     @FXML
     private TextField nameField;
@@ -41,7 +43,7 @@ public class RegisterClientController {
     private Label nameLabel;
 
     @FXML
-    private TableColumn<Client, String> phoneColumn;
+    private TableColumn<Doctor, String> phoneColumn;
 
     @FXML
     private TextField phoneField;
@@ -58,31 +60,29 @@ public class RegisterClientController {
     @FXML
     private Button updateButton;
 
-
-    private ClientRepository clientRepository;
-    private ObservableList<Client> clients;
+    private ObservableList<Doctor> doctors;
 
     @FXML
     void onCancelButton(ActionEvent event) {
-        Client selectedClient = clientTable.getSelectionModel().getSelectedItem();
+        Doctor selectedDoctor = clientTable.getSelectionModel().getSelectedItem();
 
-        if (selectedClient == null) {
-            showAlert("Selección requerida", "Por favor seleccione un cliente para eliminar.", Alert.AlertType.WARNING);
+        if (selectedDoctor == null) {
+            showAlert("Selección requerida", "Por favor seleccione un médico para eliminar.", Alert.AlertType.WARNING);
             return;
         }
 
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
         confirm.setTitle("Confirmar eliminación");
         confirm.setHeaderText(null);
-        confirm.setContentText("¿Desea eliminar al cliente " + selectedClient.getName() + "?");
+        confirm.setContentText("¿Desea eliminar al médico " + selectedDoctor.getName() + "?");
 
         if (confirm.showAndWait().get() == ButtonType.OK) {
             try {
-                ClientRepository.getClients().removeClient(selectedClient);
+                DoctorRepository.getDoctors().removeDoctor(selectedDoctor);
                 refreshTable();
-                showAlert("Eliminado", "Cliente eliminado correctamente.", Alert.AlertType.INFORMATION);
+                showAlert("Eliminado", "Médico eliminado correctamente.", Alert.AlertType.INFORMATION);
             } catch (IOException e) {
-                showAlert("Error", "No se pudo eliminar el cliente del archivo.", Alert.AlertType.ERROR);
+                showAlert("Error", "No se pudo eliminar el médico del archivo.", Alert.AlertType.ERROR);
             }
         }
 
@@ -96,20 +96,19 @@ public class RegisterClientController {
         String name =  nameField.getText();
         String document = documentField.getText();
         String phone = phoneField.getText();
-
-        Client newClient = new Client(name, document, phone);
-        ClientRepository.getClients().addClient(newClient);
-        showAlert("Registro exitoso", "Cliente registrado correctamente", Alert.AlertType.INFORMATION);
+        Doctor newDoctor = new Doctor(name, document, phone);
+        DoctorRepository.getDoctors().addDoctor(newDoctor);
+        showAlert("Registro exitoso", "Médico registrado correctamente", Alert.AlertType.INFORMATION);
         refreshTable();
         clear();
 
     }
 
-    private Client selectedClient;
+    private Doctor selectedDoctor;
 
     @FXML
     public void initialize() {
-        clientRepository = ClientRepository.getClients();
+        doctors = FXCollections.observableArrayList();
         nameColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
         documentColumn.setCellValueFactory(new PropertyValueFactory<>("document"));
         phoneColumn.setCellValueFactory(new PropertyValueFactory<>("telephone"));
@@ -117,21 +116,25 @@ public class RegisterClientController {
 
         clientTable.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
             if (newSelection != null) {
-                selectedClient = newSelection;
-                nameField.setText(selectedClient.getName());
-                documentField.setText(selectedClient.getDocument());
-                phoneField.setText(selectedClient.getTelephone());
+                selectedDoctor = newSelection;
+                nameField.setText(selectedDoctor.getName());
+                documentField.setText(selectedDoctor.getDocument());
+                phoneField.setText(selectedDoctor.getTelephone());
             }
         });
 
     }
 
     public void loadClients() {
-        ArrayList<Client> clientsArray = ClientRepository.getClientsArray();
-        clients = FXCollections.observableArrayList(clientsArray);
-        clientTable.setItems(clients);
-
+        DoctorRepository.getDoctors();
+        ArrayList<Doctor> list = DoctorRepository.getDoctorsArray();
+        if (list == null) {
+            list = new ArrayList<>();
+        }
+        doctors.setAll(DoctorRepository.getDoctorsArray());
+        clientTable.setItems(doctors);
     }
+
 
     private void showAlert(String title, String message, Alert.AlertType type) {
         Alert alert = new Alert(type);
@@ -150,17 +153,24 @@ public class RegisterClientController {
             showAlert("Campo vacío", "Por favor ingrese el documento de identidad.", Alert.AlertType.WARNING);
             return false;
         }
+        if (!documentField.getText().matches("\\d+")) {
+            showAlert("Error", "El documento solo debe contener números.", Alert.AlertType.ERROR);
+            return false;
+        }
         if (phoneField.getText().trim().isEmpty()) {
             showAlert("Campo vacío", "Por favor ingrese el teléfono.", Alert.AlertType.WARNING);
             return false;
-
+        }
+        if (!phoneField.getText().matches("\\d+")) {
+            showAlert("Error", "El teléfono solo debe contener números.", Alert.AlertType.ERROR);
+            return false;
         }
         return true;
     }
 
     public void refreshTable() {
-        clients.clear();
-        clients.addAll(ClientRepository.getClientsArray());
+        doctors.setAll(DoctorRepository.getDoctorsArray());
+        clientTable.setItems(FXCollections.observableArrayList(doctors));
         clientTable.refresh();
     }
 
@@ -173,22 +183,21 @@ public class RegisterClientController {
 
     @FXML
     void onUpdateButton(ActionEvent event) {
-
-        if (selectedClient == null) {
-            showAlert("Selección requerida", "Por favor seleccione un cliente para actualizar.", Alert.AlertType.WARNING);
+        if (selectedDoctor == null) {
+            showAlert("Selección requerida", "Por favor seleccione un médico para actualizar.", Alert.AlertType.WARNING);
             return;
         }
         if (!validateFields()) {
             return;
         }
 
-        selectedClient.setName(nameField.getText());
-        selectedClient.setDocument(documentField.getText());
-        selectedClient.setTelephone(phoneField.getText());
+        selectedDoctor.setName(nameField.getText());
+        selectedDoctor.setDocument(documentField.getText());
+        selectedDoctor.setTelephone(phoneField.getText());
 
         try {
-            ClientRepository.getClients().updateArchive();
-            showAlert("Éxito", "El cliente ha sido actualizado correctamente.", Alert.AlertType.INFORMATION);
+            DoctorRepository.getDoctors().updateArchive();
+            showAlert("Éxito", "El médico ha sido actualizado correctamente.", Alert.AlertType.INFORMATION);
             refreshTable();
             clear();
         } catch (IOException e) {

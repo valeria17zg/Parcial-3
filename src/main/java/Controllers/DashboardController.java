@@ -39,14 +39,14 @@ public class DashboardController {
 
     @FXML
     void onClientsButton(ActionEvent event) throws IOException {
-        AnchorPane secondFXML = FXMLLoader.load(Objects.requireNonNull(getClass().getResource("/com/example/bancouq_proyectofinal/RegisterClients.fxml")));
+        AnchorPane secondFXML = FXMLLoader.load(Objects.requireNonNull(getClass().getResource("/com/example/bancouq_proyectofinal/RegisterPatients.fxml")));
         body.getChildren().setAll(secondFXML);
         secondFXML.toFront();
     }
 
     @FXML
     void onProductButton(ActionEvent event) throws IOException {
-        AnchorPane secondFXML = FXMLLoader.load(Objects.requireNonNull(getClass().getResource("/com/example/bancouq_proyectofinal/RegisterProducts.fxml")));
+        AnchorPane secondFXML = FXMLLoader.load(Objects.requireNonNull(getClass().getResource("/com/example/bancouq_proyectofinal/RegisterDoctors.fxml")));
         body.getChildren().setAll(secondFXML);
         secondFXML.toFront();
     }
@@ -54,7 +54,7 @@ public class DashboardController {
 
     @FXML
     void onSalesButton(ActionEvent event) throws IOException {
-        AnchorPane secondFXML = FXMLLoader.load(Objects.requireNonNull(getClass().getResource("/com/example/bancouq_proyectofinal/sales.fxml")));
+        AnchorPane secondFXML = FXMLLoader.load(Objects.requireNonNull(getClass().getResource("/com/example/bancouq_proyectofinal/Appointments.fxml")));
         body.getChildren().setAll(secondFXML);
         secondFXML.toFront();
     }

@@ -5,8 +5,6 @@ module com.example.bancouq_proyectofinal {
 
     requires javafx.base;
 
-
-
     opens com.example.bancouq_proyectofinal to javafx.fxml;
     exports com.example.bancouq_proyectofinal;
     exports Controllers;
